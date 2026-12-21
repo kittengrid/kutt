@@ -1,0 +1,24 @@
+services:
+  - name: web
+    cmd: bash
+    args:
+      - -ec
+      - |
+        if [[ -n "${KITTENGRID_PUBLIC_URL:-}" ]]; then
+          DEFAULT_DOMAIN="$(node -p 'new URL(process.env.KITTENGRID_PUBLIC_URL).hostname')"
+          export DEFAULT_DOMAIN
+        fi
+        JWT_SECRET="$(node -p 'require("node:crypto").randomBytes(32).toString("hex")')"
+        export JWT_SECRET
+        exec npm start
+    port: 3000
+    env:
+      PORT: "3000"
+      DB_CLIENT: "better-sqlite3"
+      DB_FILENAME: "db/data"
+      REDIS_ENABLED: "false"
+    health_check:
+      path: /api/v2/health
+      interval: 10
+      timeout: 3
+      retries: 3
